@@ -2,7 +2,7 @@ package integrations
 
 import (
 	"context"
-	"github.com/databricks/databricks-sql-go/auth"
+	"github.com/databricks/databricks-sql-go/v2/auth"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/clientcredentials"
