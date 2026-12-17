@@ -5,6 +5,7 @@ import {DatabricksDataSourceOptions, DatabricksSecureJsonData} from '../../types
 import {EditorMode} from "@grafana/experimental";
 import {QueryFormat} from "../grafana-sql/src";
 import {ConfigInputField, ConfigSelectField, ConfigSecretInputField} from "./ConfigFields";
+import {normalizeAuthOptions} from "./authOptions";
 
 interface Props extends DataSourcePluginOptionsEditorProps<DatabricksDataSourceOptions> {
 }
@@ -13,6 +14,15 @@ interface State {
 }
 
 export class ConfigEditor extends PureComponent<Props, State> {
+
+    componentDidMount() {
+        const {onOptionsChange, options} = this.props;
+        const jsonData = (options.jsonData || {}) as DatabricksDataSourceOptions;
+        const normalized = normalizeAuthOptions(jsonData);
+        if (normalized !== jsonData) {
+            onOptionsChange({...options, jsonData: normalized});
+        }
+    }
 
     onResetSecretField = (key: string) => {
         const {onOptionsChange, options} = this.props;
@@ -37,10 +47,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
             [key]: value
         }
         if (key == 'authenticationMethod') {
-            jsonData = {
-                ...jsonData,
-                oauthPassThru: value === 'oauth2_pass_through',
-            }
+            jsonData = normalizeAuthOptions(jsonData);
         }
         onOptionsChange({
             ...options,
