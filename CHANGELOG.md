@@ -7,6 +7,7 @@
 - Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
 - Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
 - Bugfix: Never close a per-token connection pool while a request is using it, and keep at most 100 per-token pools open
+- Security: OAuth pass-through only sends user tokens over HTTPS to Databricks workspace hosts, or to hosts a Grafana admin allows via `pass_through_allowed_hosts` in grafana.ini
 
 ## 1.3.8
 
