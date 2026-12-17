@@ -69,7 +69,7 @@ To configure the plugin use the values provided under JDBC/ODBC in the advanced 
 - [Personal Access Token (PAT)](https://docs.databricks.com/en/dev-tools/auth/pat.html)
 - [Databricks M2M OAuth](https://docs.databricks.com/en/dev-tools/auth/oauth-m2m.html) using a Service Principal Client ID and Client Secret
 - External OAuth Client Credential Endpoint which returns a Databricks token (the OAuth endpoint should implement the default [OAuth Client Credential Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-4.4)) i.e. Azure Entra (OAuth2 Endpoint `https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token` & Scope `2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default`)
-- OAuth2 pass-trough, which forwards the Grafana SSO OAuth (i.e. Azure AD/Entra) token from the signed-in user to the plugin. Make sure to set the correct scope in the SSO OAuth configuration of Grafana for your Auth provider. i.E. for Azure AD/Entra SSO Auth the scope `2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default` (AzureDatabricks/user_impersonation) has to be added to the scopes of the Auth configuration in Grafana! Additionally, the plugin won't work with this option selected if the user is not signed in SSO and for backend Grafana Tasks (e.g.Alerting).
+- OAuth2 pass-through, which forwards the Grafana SSO OAuth (i.e. Azure AD/Entra) token from the signed-in user to the plugin. Make sure to set the correct scope in the SSO OAuth configuration of Grafana for your Auth provider. i.E. for Azure AD/Entra SSO Auth the scope `2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default` (AzureDatabricks/user_impersonation) has to be added to the scopes of the Auth configuration in Grafana! Requests without a user token are rejected, so this option does not work for users who are not signed in via SSO, public dashboards or backend Grafana tasks (e.g. Alerting). Each user's queries run in their own Databricks sessions. Datasource creators must be trusted: the Server Hostname receives every signed-in user's token and is not checked, so only let people you trust create or edit pass-through datasources.
 
 ![img_1.png](img/config_editor.png)
 
@@ -114,6 +114,7 @@ datasources:
       path: sql/1.0/endpoints/XXX
       port: "443"
       authenticationMethod: dsn (=PAT) | m2m | oauth2_client_credentials | oauth2_pass_through
+      oauthPassThru: true # required for oauth2_pass_through, so Grafana forwards the user's token
       clientId: ...
       externalCredentialsUrl: ...
       oauthScopes: api,read
