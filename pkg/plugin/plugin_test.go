@@ -30,18 +30,9 @@ func TestPassThroughDatasourceUsesPoolPerUser(t *testing.T) {
 		t.Fatalf("NewSampleDatasource: %v", err)
 	}
 
-	a1, err := ds.pools.get(AddPassTroughTokenToContext(context.Background(), "Bearer token-a"))
-	if err != nil {
-		t.Fatalf("get A: %v", err)
-	}
-	a2, err := ds.pools.get(AddPassTroughTokenToContext(context.Background(), "Bearer token-a"))
-	if err != nil {
-		t.Fatalf("get A again: %v", err)
-	}
-	b, err := ds.pools.get(AddPassTroughTokenToContext(context.Background(), "Bearer token-b"))
-	if err != nil {
-		t.Fatalf("get B: %v", err)
-	}
+	a1 := mustGet(t, ds.pools, AddPassTroughTokenToContext(context.Background(), "Bearer token-a"))
+	a2 := mustGet(t, ds.pools, AddPassTroughTokenToContext(context.Background(), "Bearer token-a"))
+	b := mustGet(t, ds.pools, AddPassTroughTokenToContext(context.Background(), "Bearer token-b"))
 
 	if a1 != a2 {
 		t.Error("expected the same pool for the same user token")
@@ -49,7 +40,7 @@ func TestPassThroughDatasourceUsesPoolPerUser(t *testing.T) {
 	if a1 == b {
 		t.Error("expected different pools for different user tokens")
 	}
-	if _, err := ds.pools.get(context.Background()); err == nil {
+	if _, _, err := ds.pools.get(context.Background()); err == nil {
 		t.Error("expected an error when no pass-through token is present")
 	}
 }

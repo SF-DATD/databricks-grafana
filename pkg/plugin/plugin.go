@@ -187,9 +187,10 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 
 	switch datasourceSettings.AuthenticationMethod {
 	case "dsn", "":
-		db, err := pools.get(ctx)
+		db, release, err := pools.get(ctx)
 		if err == nil {
 			err = db.PingContext(ctx)
+			release()
 			if err != nil {
 				log.DefaultLogger.Info("Ping Error (Could not ping Databricks)", "err", err)
 			}
@@ -199,10 +200,12 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 			return nil, err
 		}
 	case "m2m":
-		if _, err := pools.get(ctx); err != nil {
+		_, release, err := pools.get(ctx)
+		if err != nil {
 			datasource.Dispose()
 			return nil, err
 		}
+		release()
 	}
 
 	return datasource, nil
@@ -276,34 +279,38 @@ func isInvalidSession(err error) bool {
 
 // ExecContext is a helper function to execute a query on the Databricks SQL DB without returning any rows and handling session expiration
 func (d *Datasource) ExecContext(ctx context.Context, queryString string) error {
-	db, err := d.pools.get(ctx)
+	db, release, err := d.pools.get(ctx)
 	if err != nil {
 		return err
 	}
 	_, err = db.ExecContext(ctx, queryString)
+	release()
 	if isInvalidSession(err) {
 		d.pools.invalidate(db)
-		if db, err = d.pools.get(ctx); err != nil {
+		if db, release, err = d.pools.get(ctx); err != nil {
 			return err
 		}
 		_, err = db.ExecContext(ctx, queryString)
+		release()
 	}
 	return err
 }
 
 // QueryContext is a helper function to query the Databricks SQL DB returning the rows and handling session expiration
 func (d *Datasource) QueryContext(ctx context.Context, queryString string) (*sql.Rows, error) {
-	db, err := d.pools.get(ctx)
+	db, release, err := d.pools.get(ctx)
 	if err != nil {
 		return nil, err
 	}
 	rows, err := db.QueryContext(ctx, queryString)
+	release()
 	if isInvalidSession(err) {
 		d.pools.invalidate(db)
-		if db, err = d.pools.get(ctx); err != nil {
+		if db, release, err = d.pools.get(ctx); err != nil {
 			return nil, err
 		}
-		return db.QueryContext(ctx, queryString)
+		rows, err = db.QueryContext(ctx, queryString)
+		release()
 	}
 	return rows, err
 }
