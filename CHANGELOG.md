@@ -10,6 +10,7 @@
 - Security: OAuth pass-through only sends user tokens over HTTPS to Databricks workspace hosts, or to hosts a Grafana admin allows via `pass_through_allowed_hosts` in grafana.ini
 - Bugfix: Enable Grafana token forwarding for data sources saved with the legacy Azure Entra pass-through method
 - Security: Redact OAuth tokens, cookies and decrypted datasource secrets in request logs; only a short prefix is kept for debugging
+- Security: Quote catalog, schema and table names in autocompletion queries
 
 ## 1.3.8
 
