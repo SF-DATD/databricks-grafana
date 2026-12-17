@@ -9,6 +9,7 @@
 - Bugfix: Never close a per-token connection pool while a request is using it, and close pools that stay unused for 10 minutes or whose client credentials token has been renewed, so their Databricks sessions are released
 - Bugfix: Enable Grafana token forwarding for data sources saved with the legacy Azure Entra pass-through method
 - Security: Redact OAuth tokens, cookies and decrypted datasource secrets in request logs; only a short prefix is kept for debugging
+- Security: Quote catalog, schema and table names in autocompletion queries
 
 ## 1.3.8
 
