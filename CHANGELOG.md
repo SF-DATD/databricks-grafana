@@ -6,6 +6,8 @@
 - Bugfix: OAuth2 client credentials tokens are renewed 5 minutes before they expire
 - Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
 - Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
+- Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
+- Chore: Build with Go 1.26 and CGO on per-platform release runners
 
 ## 1.3.8
 
