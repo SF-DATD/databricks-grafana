@@ -1,0 +1,28 @@
+Magefile.go
+  s_4a57ef92f37397::t_d36a039a2ee109 101-112,114-116
+  s_4a57ef92f37397::t_9a8a9c7ac2868a 1,6,8-14,17-18,21-25,27-49,55-64,70-86,90-99,117-167
+  s_4a57ef92f37397::t_64f615f9dd3de7 65-67,69
+  s_4a57ef92f37397::t_296bdf62fbe873 26
+  s_4a57ef92f37397::t_b2d4b6d5318a10 113
+  s_4a57ef92f37397::t_05423727a58668 68
+  s_4a57ef92f37397::t_5b53607ae47d57 87-89
+  s_4a57ef92f37397::t_e3c2ec611bdc41 100
+go.mod
+  s_4a57ef92f37397::t_73345d0589150c 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50baa5481da0b29c94770078a3e255632f63eb81",
+  "prompts": {},
+  "sessions": {
+    "s_4a57ef92f37397": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bdcc794ffe5H1hr34lW2w6w3",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
