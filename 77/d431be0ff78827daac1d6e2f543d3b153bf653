@@ -1,0 +1,22 @@
+CHANGELOG.md
+  s_4a57ef92f37397::t_e33b9b436cd1c4 3-11
+README.md
+  s_4a57ef92f37397::t_94499ca277749d 266,272
+  s_4a57ef92f37397::t_e3ad0ca42c3e46 68-69,273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77d431be0ff78827daac1d6e2f543d3b153bf653",
+  "prompts": {},
+  "sessions": {
+    "s_4a57ef92f37397": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bdcc794ffe5H1hr34lW2w6w3",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
