@@ -1,0 +1,26 @@
+src/components/ConfigEditor/ConfigEditor.tsx
+  s_1a03dc6e1f7c91::t_f3e4acf5045a56 8,18-26,50
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_f3e4acf5045a56 5
+src/components/ConfigEditor/authOptions.test.ts
+  s_1a03dc6e1f7c91::t_0dc32d4882d343 1-29
+src/components/ConfigEditor/authOptions.ts
+  s_1a03dc6e1f7c91::t_f0e090dbdd8b21 1-2,5-11,13-21
+  s_1a03dc6e1f7c91::t_fa97f50f3c47db 3-4,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26c6a2df455b20ba7da7ec46b4844780aa4ecda0",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
