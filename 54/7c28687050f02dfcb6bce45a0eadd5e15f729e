@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_6266d45cf74daa 5
+pkg/plugin/helper.go
+  s_1a03dc6e1f7c91::t_6266d45cf74daa 11,30-43,102,123,125,147
+pkg/plugin/helper_test.go
+  s_1a03dc6e1f7c91::t_14561812f7cf3f 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "547c28687050f02dfcb6bce45a0eadd5e15f729e",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
