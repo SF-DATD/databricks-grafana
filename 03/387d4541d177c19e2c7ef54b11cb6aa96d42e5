@@ -5,8 +5,11 @@ pkg/plugin/plugin.go
 pkg/plugin/logging_test.go
   s_1a03dc6e1f7c91::t_6dd1d53fe408dc 111
   s_1a03dc6e1f7c91::t_c4946ed7d50bc6 1-12,14-82,89-110,112-125,127-148,150-159
+  s_1a03dc6e1f7c91::t_c2a820eb3d58e1 13,83-88,126,149
 pkg/plugin/redact.go
   s_1a03dc6e1f7c91::t_6dd1d53fe408dc 1-103
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_405471880ccac4 11
 ---
 {
   "schema_version": "authorship/3.0.0",
