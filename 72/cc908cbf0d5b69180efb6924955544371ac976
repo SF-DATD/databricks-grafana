@@ -1,0 +1,29 @@
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_1b76b14e7dc4ab 5
+pkg/plugin/logging_test.go
+  s_1a03dc6e1f7c91::t_c4946ed7d50bc6 1-103,105-154
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 104
+pkg/plugin/redact.go
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 1-103
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 332,458
+pkg/plugin/redact_test.go
+  s_1a03dc6e1f7c91::t_f5bb8edbb1182e 1-12,14-54
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "72cc908cbf0d5b69180efb6924955544371ac976",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
