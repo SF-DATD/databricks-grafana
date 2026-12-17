@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	dbsql "github.com/databricks/databricks-sql-go/v2"
-	"github.com/databricks/databricks-sql-go/v2/auth"
 	"github.com/databricks/databricks-sql-go/v2/auth/oauth/m2m"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/instancemgmt"
@@ -15,10 +14,15 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 	"github.com/grafana/grafana-plugin-sdk-go/data/sqlutil"
 	"github.com/mullerpeter/databricks-grafana/pkg/integrations"
+	"golang.org/x/oauth2"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// tokenPoolIdleTTL is how long a per-token connection pool stays open without requests.
+const tokenPoolIdleTTL = 10 * time.Minute
 
 // Make sure Datasource implements required interfaces. This is important to do
 // since otherwise we will only get a not implemented error response from plugin in
@@ -107,110 +111,113 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 		return nil, err
 	}
 
-	switch datasourceSettings.AuthenticationMethod {
-	case "m2m", "oauth2_client_credentials", "azure_entra_pass_thru", "oauth2_pass_through":
-		var authenticator auth.Authenticator
-
-		switch datasourceSettings.AuthenticationMethod {
-		case "oauth2_client_credentials":
-
-			if err := validateConnectionSetting(datasourceSettings.ExternalCredentialsUrl, "OAuth Credentials URL"); err != nil {
-				return nil, err
-			}
-
-			if err := validateConnectionSetting(datasourceSettings.ClientId, "Client Id"); err != nil {
-				return nil, err
-			}
-
-			if err := validateConnectionSetting(settings.DecryptedSecureJSONData["clientSecret"], "Client Secret"); err != nil {
-				return nil, err
-			}
-
-			authenticator = integrations.NewOauth2ClientCredentials(
-				datasourceSettings.ClientId,
-				settings.DecryptedSecureJSONData["clientSecret"],
-				datasourceSettings.ExternalCredentialsUrl,
-				strings.Split(datasourceSettings.OAuthScopes, ","),
-			)
-		case "m2m":
-			if err := validateConnectionSetting(datasourceSettings.ClientId, "Client Id"); err != nil {
-				return nil, err
-			}
-			if err := validateConnectionSetting(settings.DecryptedSecureJSONData["clientSecret"], "Client Secret"); err != nil {
-				return nil, err
-			}
-			authenticator = m2m.NewAuthenticatorWithScopes(
-				datasourceSettings.ClientId,
-				settings.DecryptedSecureJSONData["clientSecret"],
-				datasourceSettings.Hostname,
-				[]string{},
-			)
-		case "oauth2_pass_through", "azure_entra_pass_thru":
-			authenticator = integrations.NewOAuthPassThroughAuthenticator()
-		default:
-			log.DefaultLogger.Info("unknown authentication method", "err", nil)
-			return nil, fmt.Errorf("unknown authentication method: %s", datasourceSettings.AuthenticationMethod)
-		}
-
-		connector, err := dbsql.NewConnector(
-			dbsql.WithServerHostname(datasourceSettings.Hostname),
-			dbsql.WithHTTPPath(datasourceSettings.Path),
-			dbsql.WithPort(port),
-			dbsql.WithAuthenticator(authenticator),
-			dbsql.WithTimeout(connectionSettings.Timeout),
-			dbsql.WithMaxRows(connectionSettings.MaxRows),
-			dbsql.WithRetries(connectionSettings.Retries, connectionSettings.RetryBackoff, connectionSettings.MaxRetryDuration),
-		)
+	baseOptions := []dbsql.ConnOption{
+		dbsql.WithServerHostname(datasourceSettings.Hostname),
+		dbsql.WithHTTPPath(datasourceSettings.Path),
+		dbsql.WithPort(port),
+		dbsql.WithTimeout(connectionSettings.Timeout),
+		dbsql.WithMaxRows(connectionSettings.MaxRows),
+		dbsql.WithRetries(connectionSettings.Retries, connectionSettings.RetryBackoff, connectionSettings.MaxRetryDuration),
+	}
+	newConnector := func(options ...dbsql.ConnOption) (driver.Connector, error) {
+		connector, err := dbsql.NewConnector(append(slices.Clip(baseOptions), options...)...)
 		if err != nil {
 			log.DefaultLogger.Info("Connector Error", "err", err)
-			return nil, err
 		}
-
-		log.DefaultLogger.Info("Init Databricks SQL DB")
-		databricksDB := sql.OpenDB(connector)
-
-		SetDatasourceSettings(databricksDB, connectionSettings)
-		log.DefaultLogger.Info("Store Databricks SQL DB Connection")
-		return &Datasource{
-			connector:          connector,
-			databricksDB:       databricksDB,
-			connectionSettings: connectionSettings,
-			authMethod:         datasourceSettings.AuthenticationMethod,
-		}, nil
-	case "dsn", "":
-		connector, err := dbsql.NewConnector(
-			dbsql.WithAccessToken(settings.DecryptedSecureJSONData["token"]),
-			dbsql.WithServerHostname(datasourceSettings.Hostname),
-			dbsql.WithPort(port),
-			dbsql.WithHTTPPath(datasourceSettings.Path),
-			dbsql.WithTimeout(connectionSettings.Timeout),
-			dbsql.WithMaxRows(connectionSettings.MaxRows),
-			dbsql.WithRetries(connectionSettings.Retries, connectionSettings.RetryBackoff, connectionSettings.MaxRetryDuration),
-		)
-		if err != nil {
-			log.DefaultLogger.Info("Connector Error", "err", err)
-			return nil, err
-		}
-		log.DefaultLogger.Info("Init Databricks SQL DB")
-		databricksDB := sql.OpenDB(connector)
-
-		if err := databricksDB.Ping(); err != nil {
-			log.DefaultLogger.Info("Ping Error (Could not ping Databricks)", "err", err)
-			return nil, err
-		}
-
-		SetDatasourceSettings(databricksDB, connectionSettings)
-		log.DefaultLogger.Info("Store Databricks SQL DB Connection")
-		return &Datasource{
-			connector:          connector,
-			databricksDB:       databricksDB,
-			connectionSettings: connectionSettings,
-			authMethod:         datasourceSettings.AuthenticationMethod,
-		}, nil
+		return connector, err
+	}
+	// The kernel backend used for Lakehouse//RT warehouses only accepts static tokens, not custom authenticators.
+	newTokenConnector := func(token string) (driver.Connector, error) {
+		return newConnector(dbsql.WithAccessToken(token))
 	}
 
-	log.DefaultLogger.Info("Invalid Authentication Method", "err", nil)
-	return nil, fmt.Errorf("invalid authentication method: %s", datasourceSettings.AuthenticationMethod)
+	var pools *dbPools
+	switch datasourceSettings.AuthenticationMethod {
+	case "dsn", "":
+		token := settings.DecryptedSecureJSONData["token"]
+		pools = newDBPools(noToken, func(string) (driver.Connector, error) {
+			return newTokenConnector(token)
+		}, connectionSettings, 0)
+	case "m2m":
+		if err := validateConnectionSetting(datasourceSettings.ClientId, "Client Id"); err != nil {
+			return nil, err
+		}
+		if err := validateConnectionSetting(settings.DecryptedSecureJSONData["clientSecret"], "Client Secret"); err != nil {
+			return nil, err
+		}
+		authenticator := m2m.NewAuthenticatorWithScopes(
+			datasourceSettings.ClientId,
+			settings.DecryptedSecureJSONData["clientSecret"],
+			datasourceSettings.Hostname,
+			[]string{},
+		)
+		pools = newDBPools(noToken, func(string) (driver.Connector, error) {
+			return newConnector(dbsql.WithAuthenticator(authenticator))
+		}, connectionSettings, 0)
+	case "oauth2_client_credentials":
+		if err := validateConnectionSetting(datasourceSettings.ExternalCredentialsUrl, "OAuth Credentials URL"); err != nil {
+			return nil, err
+		}
+		if err := validateConnectionSetting(datasourceSettings.ClientId, "Client Id"); err != nil {
+			return nil, err
+		}
+		if err := validateConnectionSetting(settings.DecryptedSecureJSONData["clientSecret"], "Client Secret"); err != nil {
+			return nil, err
+		}
+		tokenSource := integrations.NewOauth2ClientCredentialsTokenSource(
+			datasourceSettings.ClientId,
+			settings.DecryptedSecureJSONData["clientSecret"],
+			datasourceSettings.ExternalCredentialsUrl,
+			strings.Split(datasourceSettings.OAuthScopes, ","),
+		)
+		pools = newDBPools(tokenFromSource(tokenSource), newTokenConnector, connectionSettings, tokenPoolIdleTTL)
+	case "oauth2_pass_through", "azure_entra_pass_thru":
+		pools = newDBPools(integrations.PassThroughToken, newTokenConnector, connectionSettings, tokenPoolIdleTTL)
+	default:
+		log.DefaultLogger.Info("Invalid Authentication Method", "err", nil)
+		return nil, fmt.Errorf("invalid authentication method: %s", datasourceSettings.AuthenticationMethod)
+	}
+
+	log.DefaultLogger.Info("Init Databricks SQL DB")
+	datasource := &Datasource{
+		pools:              pools,
+		connectionSettings: connectionSettings,
+		authMethod:         datasourceSettings.AuthenticationMethod,
+	}
+
+	switch datasourceSettings.AuthenticationMethod {
+	case "dsn", "":
+		db, err := pools.get(ctx)
+		if err == nil {
+			err = db.PingContext(ctx)
+			if err != nil {
+				log.DefaultLogger.Info("Ping Error (Could not ping Databricks)", "err", err)
+			}
+		}
+		if err != nil {
+			datasource.Dispose()
+			return nil, err
+		}
+	case "m2m":
+		if _, err := pools.get(ctx); err != nil {
+			datasource.Dispose()
+			return nil, err
+		}
+	}
+
+	return datasource, nil
+}
+
+// tokenFromSource returns the current token of an OAuth token source.
+func tokenFromSource(source oauth2.TokenSource) tokenFunc {
+	return func(context.Context) (string, error) {
+		token, err := source.Token()
+		if err != nil {
+			log.DefaultLogger.Error("token fetching failed", "err", err)
+			return "", err
+		}
+		return token.AccessToken, nil
+	}
 }
 
 // parseInt is a helper function to parse an integer from a string
@@ -263,57 +270,48 @@ func SetDatasourceSettings(db *sql.DB, connectionSettings ConnectionSettings) {
 	db.SetMaxOpenConns(connectionSettings.MaxOpenConns)
 }
 
-// RefreshDBConnection is a helper function which initializes a new DB connection
-func (d *Datasource) RefreshDBConnection() error {
-	d.databricksDB = sql.OpenDB(d.connector)
-
-	if err := d.databricksDB.Ping(); err != nil {
-		log.DefaultLogger.Info("Ping Error (Could not ping Databricks)", "err", err)
-		return err
-	}
-
-	SetDatasourceSettings(d.databricksDB, d.connectionSettings)
-	log.DefaultLogger.Info("Store Databricks SQL DB Connection")
-	return nil
+func isInvalidSession(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "Invalid SessionHandle")
 }
 
 // ExecContext is a helper function to execute a query on the Databricks SQL DB without returning any rows and handling session expiration
 func (d *Datasource) ExecContext(ctx context.Context, queryString string) error {
-	_, err := d.databricksDB.ExecContext(ctx, queryString)
+	db, err := d.pools.get(ctx)
 	if err != nil {
-		if strings.Contains(err.Error(), "Invalid SessionHandle") {
-			err = d.RefreshDBConnection()
-			if err != nil {
-				return err
-			}
-			return d.ExecContext(ctx, queryString)
-		}
 		return err
 	}
-	return nil
+	_, err = db.ExecContext(ctx, queryString)
+	if isInvalidSession(err) {
+		d.pools.invalidate(db)
+		if db, err = d.pools.get(ctx); err != nil {
+			return err
+		}
+		_, err = db.ExecContext(ctx, queryString)
+	}
+	return err
 }
 
 // QueryContext is a helper function to query the Databricks SQL DB returning the rows and handling session expiration
 func (d *Datasource) QueryContext(ctx context.Context, queryString string) (*sql.Rows, error) {
-	rows, err := d.databricksDB.QueryContext(ctx, queryString)
+	db, err := d.pools.get(ctx)
 	if err != nil {
-		if strings.Contains(err.Error(), "Invalid SessionHandle") {
-			err = d.RefreshDBConnection()
-			if err != nil {
-				return nil, err
-			}
-			return d.QueryContext(ctx, queryString)
-		}
 		return nil, err
 	}
-	return rows, nil
+	rows, err := db.QueryContext(ctx, queryString)
+	if isInvalidSession(err) {
+		d.pools.invalidate(db)
+		if db, err = d.pools.get(ctx); err != nil {
+			return nil, err
+		}
+		return db.QueryContext(ctx, queryString)
+	}
+	return rows, err
 }
 
 // Datasource is an example datasource which can respond to data queries, reports
 // its health and has streaming skills.
 type Datasource struct {
-	connector          driver.Connector
-	databricksDB       *sql.DB
+	pools              *dbPools
 	connectionSettings ConnectionSettings
 	authMethod         string
 }
@@ -329,9 +327,8 @@ func (d *Datasource) CallResource(ctx context.Context, req *backend.CallResource
 // be disposed and a new one will be created using NewSampleDatasource factory function.
 func (d *Datasource) Dispose() {
 	// Clean up datasource instance resources.
-	if d.databricksDB != nil {
-		err := d.databricksDB.Close()
-		if err != nil {
+	if d.pools != nil {
+		if err := d.pools.Close(); err != nil {
 			log.DefaultLogger.Error("Error closing DB connection", "err", err)
 		}
 	}
@@ -457,7 +454,7 @@ func (d *Datasource) query(ctx context.Context, pCtx backend.PluginContext, quer
 
 // AddPassTroughTokenToContext adds the pass through token to the context
 func AddPassTroughTokenToContext(ctx context.Context, token string) context.Context {
-	return context.WithValue(ctx, "pass_through_oauth_token", token)
+	return integrations.ContextWithPassThroughToken(ctx, token)
 }
 
 // CheckHealth handles health checks sent from Grafana to the plugin.
