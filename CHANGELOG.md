@@ -10,6 +10,8 @@
 - Bugfix: Enable Grafana token forwarding for data sources saved with the legacy Azure Entra pass-through method
 - Security: Redact OAuth tokens, cookies and decrypted datasource secrets in request logs; only a short prefix is kept for debugging
 - Security: Quote catalog, schema and table names in autocompletion queries
+- Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
+- Chore: Build with Go 1.26 and CGO on per-platform release runners
 
 ## 1.3.8
 

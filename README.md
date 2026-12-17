@@ -65,6 +65,8 @@ grafana/grafana
 
 To configure the plugin use the values provided under JDBC/ODBC in the advanced options of the Databricks Cluster (or SQL Warehouse) and the the Credentials according to the chosen Authentication Method.
 
+[Lakehouse//RT](https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time) SQL warehouses are supported without extra configuration: set the HTTP Path of the warehouse and the plugin switches to the Databricks SQL kernel when the warehouse rejects the Thrift protocol.
+
 ##### Authentication Methods
 - [Personal Access Token (PAT)](https://docs.databricks.com/en/dev-tools/auth/pat.html)
 - [Databricks M2M OAuth](https://docs.databricks.com/en/dev-tools/auth/oauth-m2m.html) using a Service Principal Client ID and Client Secret
@@ -270,11 +272,13 @@ A data source backend plugin consists of both frontend and backend components.
    go mod tidy
    ```
 
-2. Build backend plugin binaries for Linux, Windows and Darwin:
+2. Build the backend plugin binary for the current platform. The Databricks SQL kernel (needed for Lakehouse//RT warehouses) requires CGO, so a C/C++ toolchain must be installed:
 
    ```bash
    mage -v
    ```
+
+   Other platforms are built with `mage kernel:linux`, `kernel:linuxARM64`, `kernel:linuxARM`, `kernel:windows`, `kernel:darwin` and `kernel:darwinARM64`. Cross builds need a C cross compiler for the target (set `KERNEL_CC` to override the default); Windows builds need mingw-w64 14 or newer, and macOS builds need a macOS host. See `.github/workflows/release.yml` for the toolchains used for releases.
 
 3. List all available Mage targets for additional commands:
 
