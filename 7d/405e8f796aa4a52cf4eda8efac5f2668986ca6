@@ -1,8 +1,11 @@
 pkg/plugin/passthrough_config_test.go
   s_1a03dc6e1f7c91::t_8e7b031f773a7f 21,23-101,112-113
   s_1a03dc6e1f7c91::t_8981943c53b615 10-20,22,102,109-111,114
+  s_1a03dc6e1f7c91::t_efcdfb8cf5ea1c 115,117-121,123,125,127-130
+  s_1a03dc6e1f7c91::t_73131b8007766a 1-9,103-108,116,122,124,126,131-133
 pkg/plugin/plugin.go
   s_1a03dc6e1f7c91::t_857b121a87d3de 18
+  s_1a03dc6e1f7c91::t_dead24e49505d8 176-179
 pkg/plugin/passthrough_host.go
   s_1a03dc6e1f7c91::t_fd64f1e7c00e5b 7-11,13-80,83
   s_1a03dc6e1f7c91::t_4623529fcec4e0 12,81-82
