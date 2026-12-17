@@ -6,7 +6,59 @@ on:
       - "v*.*.*" # Run workflow on version tags, e.g. v1.0.0.
 
 jobs:
+  backend:
+    # The kernel backend needed for Lakehouse//RT requires CGO, so each platform builds with its own C toolchain.
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            targets: kernel:linux
+          - runner: ubuntu-latest
+            targets: kernel:linuxARM
+            packages: g++-arm-linux-gnueabihf
+          - runner: ubuntu-24.04-arm
+            targets: kernel:linuxARM64
+          - runner: ubuntu-latest
+            targets: kernel:windows
+            # Debian/Ubuntu's mingw-w64 is too old for the kernel archive.
+            container: fedora:latest
+          - runner: macos-latest
+            targets: kernel:darwin kernel:darwinARM64
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    env:
+      GOFLAGS: -buildvcs=false
+
+    steps:
+      - name: Install Fedora MinGW toolchain
+        if: matrix.container == 'fedora:latest'
+        run: dnf install -y git tar mingw64-gcc-c++ mingw64-winpthreads-static
+
+      - uses: actions/checkout@v4
+
+      - name: Install cross compiler
+        if: matrix.packages
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
+
+      - name: Setup Go environment
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+
+      - name: Build backend
+        uses: magefile/mage-action@v3
+        with:
+          version: latest
+          args: ${{ matrix.targets }}
+
+      - name: Upload backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-${{ strategy.job-index }}
+          path: dist/gpx_*
+
   release:
+    needs: backend
     runs-on: ubuntu-latest
 
     steps:
@@ -18,9 +70,9 @@ jobs:
           node-version: "20.x"
 
       - name: Setup Go environment
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v5
         with:
-          go-version: "1.24.x"
+          go-version: "1.26.x"
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
@@ -68,12 +120,24 @@ jobs:
           version: latest
           args: coverage
 
-      - name: Build backend
+      - name: Download backend
         if: steps.check-for-backend.outputs.has-backend == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: backend-*
+          path: dist
+          merge-multiple: true
+
+      - name: Make backend executable
+        if: steps.check-for-backend.outputs.has-backend == 'true'
+        run: chmod +x dist/gpx_*
+
+      - name: Generate backend manifest
         uses: magefile/mage-action@v3
+        if: steps.check-for-backend.outputs.has-backend == 'true'
         with:
           version: latest
-          args: buildAll
+          args: build:generateManifestFile
 
 #      - name: Sign plugin
 #        run: yarn sign
