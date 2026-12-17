@@ -24,13 +24,22 @@ func tokenFromTestContext(ctx context.Context) (string, error) {
 	return token, nil
 }
 
+// mustGet returns the request's pool and releases it immediately, like a request that has finished.
 func mustGet(t *testing.T, p *dbPools, ctx context.Context) *sql.DB {
 	t.Helper()
-	db, err := p.get(ctx)
+	db, release := mustAcquire(t, p, ctx)
+	release()
+	return db
+}
+
+// mustAcquire returns the request's pool without releasing it, like a request that is still running.
+func mustAcquire(t *testing.T, p *dbPools, ctx context.Context) (*sql.DB, func()) {
+	t.Helper()
+	db, release, err := p.get(ctx)
 	if err != nil {
 		t.Fatalf("get: %v", err)
 	}
-	return db
+	return db, release
 }
 
 func isClosed(db *sql.DB) bool {
@@ -78,7 +87,7 @@ func TestDBPoolsTokenError(t *testing.T) {
 	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
 	defer p.Close()
 
-	_, err := p.get(context.Background())
+	_, _, err := p.get(context.Background())
 	if err == nil || err.Error() != "token is missing" {
 		t.Fatalf("get error = %v, want %q", err, "token is missing")
 	}
@@ -98,10 +107,12 @@ func TestDBPoolsConcurrentSameToken(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			db, err := p.get(withToken("A"))
+			db, release, err := p.get(withToken("A"))
 			if err != nil {
 				t.Errorf("get: %v", err)
+				return
 			}
+			release()
 			dbs[i] = db
 		}(i)
 	}
@@ -207,7 +218,122 @@ func TestDBPoolsClose(t *testing.T) {
 	if !isClosed(a) {
 		t.Error("expected Close to close every pool")
 	}
-	if _, err := p.get(withToken("A")); err == nil {
+	if _, _, err := p.get(withToken("A")); err == nil {
 		t.Error("expected get after Close to fail")
+	}
+}
+
+func TestDBPoolsKeepsIdlePoolInUse(t *testing.T) {
+	factory := &recordingFactory{}
+	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
+	defer p.Close()
+	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	p.now = func() time.Time { return now }
+
+	a, releaseA := mustAcquire(t, p, withToken("A"))
+	now = now.Add(11 * time.Minute)
+	mustGet(t, p, withToken("B"))
+
+	if isClosed(a) {
+		t.Fatal("a pool in use must not be closed for being idle")
+	}
+	if again := mustGet(t, p, withToken("A")); again != a {
+		t.Fatal("a pool in use must keep being handed out to its token")
+	}
+	releaseA()
+	now = now.Add(11 * time.Minute)
+	mustGet(t, p, withToken("B"))
+	if !isClosed(a) {
+		t.Error("expected the pool for token A to be closed once released and idle")
+	}
+}
+
+func TestDBPoolsLimitsOpenPools(t *testing.T) {
+	factory := &recordingFactory{}
+	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
+	defer p.Close()
+	p.maxPools = 2
+	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	p.now = func() time.Time { return now }
+
+	a := mustGet(t, p, withToken("A"))
+	now = now.Add(time.Second)
+	b := mustGet(t, p, withToken("B"))
+	now = now.Add(time.Second)
+	mustGet(t, p, withToken("A"))
+	now = now.Add(time.Second)
+	c := mustGet(t, p, withToken("C"))
+
+	if !isClosed(b) {
+		t.Error("expected the least recently used pool (B) to be closed")
+	}
+	if isClosed(a) || isClosed(c) {
+		t.Error("expected the pools for A and C to stay open")
+	}
+	if got := len(p.pools); got != 2 {
+		t.Errorf("%d pools open, want 2", got)
+	}
+}
+
+func TestDBPoolsLimitNeverClosesPoolsInUse(t *testing.T) {
+	factory := &recordingFactory{}
+	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
+	defer p.Close()
+	p.maxPools = 1
+
+	a, releaseA := mustAcquire(t, p, withToken("A"))
+	b, releaseB := mustAcquire(t, p, withToken("B"))
+
+	if isClosed(a) || isClosed(b) {
+		t.Fatal("pools in use must not be closed to honour the limit")
+	}
+	if got := len(p.pools); got != 2 {
+		t.Errorf("%d pools open, want 2 (the limit is exceeded while both are in use)", got)
+	}
+
+	releaseA()
+	releaseB()
+	mustGet(t, p, withToken("C"))
+	if !isClosed(a) || !isClosed(b) {
+		t.Error("expected the released pools to be closed once a new pool exceeds the limit")
+	}
+}
+
+func TestDBPoolsInvalidateWaitsForRequests(t *testing.T) {
+	factory := &recordingFactory{}
+	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
+	defer p.Close()
+
+	stale, releaseOther := mustAcquire(t, p, withToken("A"))
+	p.invalidate(stale)
+
+	if isClosed(stale) {
+		t.Fatal("an invalidated pool must stay open while another request uses it")
+	}
+	if fresh := mustGet(t, p, withToken("A")); fresh == stale {
+		t.Error("expected a new pool after invalidate")
+	}
+	releaseOther()
+	if !isClosed(stale) {
+		t.Error("expected the invalidated pool to be closed when its last request released it")
+	}
+}
+
+func TestDBPoolsCloseWaitsForRequests(t *testing.T) {
+	factory := &recordingFactory{}
+	p := newDBPools(tokenFromTestContext, factory.newConnector, ConnectionSettings{}, 10*time.Minute)
+
+	a, release := mustAcquire(t, p, withToken("A"))
+	if err := p.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	if isClosed(a) {
+		t.Fatal("Close must not close a pool a request is still using")
+	}
+	release()
+	release()
+	if !isClosed(a) {
+		t.Error("expected the pool to be closed when its last request released it")
 	}
 }
