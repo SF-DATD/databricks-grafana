@@ -1,0 +1,26 @@
+pkg/plugin/passthrough_config_test.go
+  s_1a03dc6e1f7c91::t_1b657e1c55c390 10-50,57-61
+  s_1a03dc6e1f7c91::t_0985fbba87ad4e 62
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_1b657e1c55c390 5
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_1b657e1c55c390 161-164
+pkg/plugin/passthrough_host.go
+  s_1a03dc6e1f7c91::t_3f3470cabc974c 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d73128b6e67b6566df35704557aeabbd2a2e8adc",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
