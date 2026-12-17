@@ -8,6 +8,7 @@ import (
 	_ "github.com/databricks/databricks-sql-go/v2"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
+	"strings"
 )
 
 type schemaRequestBody struct {
@@ -24,6 +25,20 @@ type columnsResponseBody struct {
 type defaultsResponseBody struct {
 	DefaultCatalog string `json:"defaultCatalog"`
 	DefaultSchema  string `json:"defaultSchema"`
+}
+
+// quoteIdentifier quotes a catalog, schema or table name so it cannot change the SQL statement.
+func quoteIdentifier(name string) string {
+	return "`" + strings.ReplaceAll(name, "`", "``") + "`"
+}
+
+// quoteQualifiedName quotes each part of a dot-separated name such as catalog.schema.table.
+func quoteQualifiedName(name string) string {
+	parts := strings.Split(name, ".")
+	for i, part := range parts {
+		parts[i] = quoteIdentifier(part)
+	}
+	return strings.Join(parts, ".")
 }
 
 func sendJSONResponse(sender backend.CallResourceResponseSender, status int, data interface{}) error {
@@ -84,7 +99,7 @@ func autocompletionQueries(ctx context.Context, req *backend.CallResourceRequest
 	case "schemas":
 		queryString := "SHOW SCHEMAS"
 		if body.Catalog != "" {
-			queryString = fmt.Sprintf("SHOW SCHEMAS IN %s", body.Catalog)
+			queryString = fmt.Sprintf("SHOW SCHEMAS IN %s", quoteIdentifier(body.Catalog))
 		}
 		log.DefaultLogger.Info("CallResource called", "queryString", queryString)
 
@@ -105,9 +120,9 @@ func autocompletionQueries(ctx context.Context, req *backend.CallResourceRequest
 	case "tables":
 		queryString := "SHOW TABLES"
 		if body.Schema != "" {
-			queryString = fmt.Sprintf("SHOW TABLES IN %s", body.Schema)
+			queryString = fmt.Sprintf("SHOW TABLES IN %s", quoteIdentifier(body.Schema))
 			if body.Catalog != "" {
-				queryString = fmt.Sprintf("SHOW TABLES IN %s.%s", body.Catalog, body.Schema)
+				queryString = fmt.Sprintf("SHOW TABLES IN %s.%s", quoteIdentifier(body.Catalog), quoteIdentifier(body.Schema))
 			}
 		}
 		log.DefaultLogger.Info("CallResource called", "queryString", queryString)
@@ -129,7 +144,7 @@ func autocompletionQueries(ctx context.Context, req *backend.CallResourceRequest
 		}
 		return sendJSONResponse(sender, 200, tables)
 	case "columns":
-		queryString := fmt.Sprintf("DESCRIBE TABLE %s", body.Table)
+		queryString := fmt.Sprintf("DESCRIBE TABLE %s", quoteQualifiedName(body.Table))
 		log.DefaultLogger.Info("CallResource called", "queryString", queryString)
 
 		columnsResponse := make([]columnsResponseBody, 0)
