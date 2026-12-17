@@ -9,6 +9,7 @@
 - Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
 - Chore: Build with Go 1.26 and CGO on per-platform release runners
 - Bugfix: Never close a per-token connection pool while a request is using it, and keep at most 100 per-token pools open
+- Security: OAuth pass-through only sends user tokens over HTTPS to Databricks workspace hosts, or to hosts a Grafana admin allows via `pass_through_allowed_hosts` in grafana.ini
 
 ## 1.3.8
 

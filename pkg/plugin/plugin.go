@@ -15,6 +15,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/data/sqlutil"
 	"github.com/mullerpeter/databricks-grafana/pkg/integrations"
 	"golang.org/x/oauth2"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -172,6 +173,10 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 		)
 		pools = newDBPools(tokenFromSource(tokenSource), newTokenConnector, connectionSettings, tokenPoolIdleTTL)
 	case "oauth2_pass_through", "azure_entra_pass_thru":
+		if err := validatePassThroughHostname(datasourceSettings.Hostname, parseAllowedHosts(os.Getenv(passThroughAllowedHostsEnv))); err != nil {
+			log.DefaultLogger.Info("Invalid pass-through hostname", "err", err)
+			return nil, err
+		}
 		pools = newDBPools(integrations.PassThroughToken, newTokenConnector, connectionSettings, tokenPoolIdleTTL)
 	default:
 		log.DefaultLogger.Info("Invalid Authentication Method", "err", nil)
