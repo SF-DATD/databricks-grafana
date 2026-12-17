@@ -351,7 +351,7 @@ func (d *Datasource) Dispose() {
 // The QueryDataResponse contains a map of RefID to the response for each query, and each response
 // contains Frames ([]*Frame).
 func (d *Datasource) QueryData(ctx context.Context, req *backend.QueryDataRequest) (*backend.QueryDataResponse, error) {
-	log.DefaultLogger.Info("QueryData called", "request", req)
+	log.DefaultLogger.Info("QueryData called", "request", redactedQueryDataRequest(req))
 
 	ctx = AddPassTroughTokenToContext(ctx, req.GetHTTPHeader(backend.OAuthIdentityTokenHeaderName))
 
@@ -474,7 +474,7 @@ func AddPassTroughTokenToContext(ctx context.Context, token string) context.Cont
 // datasource configuration page which allows users to verify that
 // a datasource is working as expected.
 func (d *Datasource) CheckHealth(ctx context.Context, req *backend.CheckHealthRequest) (*backend.CheckHealthResult, error) {
-	log.DefaultLogger.Info("CheckHealth called", "request", req)
+	log.DefaultLogger.Info("CheckHealth called", "request", redactedCheckHealthRequest(req))
 	ctx = AddPassTroughTokenToContext(ctx, req.GetHTTPHeader(backend.OAuthIdentityTokenHeaderName))
 
 	rows, err := d.QueryContext(ctx, "SELECT 1")
