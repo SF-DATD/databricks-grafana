@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.3.8
+## Unreleased
+
+- Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
+- Refactor: OAuth pass-through and OAuth2 client credentials open one connection pool per access token
+- Chore: Build with Go 1.26 and CGO on per-platform release runners
+
+---
+
+### 1.3.8
 
 - Refactor: User context for oauth token pass-through
 - Bugfix: Allow . in macro column names & fix quotation for timeFrom and timeTo macros
