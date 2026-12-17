@@ -1,0 +1,29 @@
+pkg/plugin/passthrough_config_test.go
+  s_1a03dc6e1f7c91::t_8e7b031f773a7f 21,23-101,112-113
+  s_1a03dc6e1f7c91::t_8981943c53b615 10-20,22,102,109-111,114
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_857b121a87d3de 18,162
+  s_1a03dc6e1f7c91::t_35fbc90336e917 163-165
+pkg/plugin/passthrough_host.go
+  s_1a03dc6e1f7c91::t_fd64f1e7c00e5b 7-11,13-80,83
+  s_1a03dc6e1f7c91::t_4623529fcec4e0 12,81-82
+  s_1a03dc6e1f7c91::t_30dd5e3afbc33e 1-6
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_33fbeef33d0de4 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3486f71c79caf43b8b1439fb45ff4bef2323a00c",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
