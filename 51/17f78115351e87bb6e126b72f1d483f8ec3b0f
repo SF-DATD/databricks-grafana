@@ -1,0 +1,28 @@
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_e2495e2f5d539e 5
+pkg/plugin/redact_test.go
+  s_1a03dc6e1f7c91::t_e6e76c0300fcf1 1-54
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 332,458
+pkg/plugin/logging_test.go
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 104
+  s_1a03dc6e1f7c91::t_c4946ed7d50bc6 1-103,105-154
+pkg/plugin/redact.go
+  s_1a03dc6e1f7c91::t_6dd1d53fe408dc 1-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5117f78115351e87bb6e126b72f1d483f8ec3b0f",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": null
+    }
+  }
+}
