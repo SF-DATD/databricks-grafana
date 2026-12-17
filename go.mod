@@ -5,6 +5,7 @@ go 1.26.11
 require (
 	github.com/databricks/databricks-sql-go/v2 v2.1.0
 	github.com/grafana/grafana-plugin-sdk-go v0.277.0
+	github.com/magefile/mage v1.15.0
 	golang.org/x/oauth2 v0.36.0
 )
 
@@ -56,7 +57,6 @@ require (
 	github.com/jszwedko/go-datemath v0.1.1-0.20230526204004-640a500621d6 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
-	github.com/magefile/mage v1.15.0 // indirect
 	github.com/mailru/easyjson v0.7.7 // indirect
 	github.com/mattetti/filebuffer v1.0.1 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
