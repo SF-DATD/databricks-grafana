@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -170,7 +171,7 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 			datasourceSettings.ExternalCredentialsUrl,
 			strings.Split(datasourceSettings.OAuthScopes, ","),
 		)
-		pools = newDBPools(tokenFromSource(tokenSource), newTokenConnector, connectionSettings, tokenPoolIdleTTL)
+		pools = newDBPools(tokenFromSource(tokenSource, func(previous string) { pools.retire(previous) }), newTokenConnector, connectionSettings, tokenPoolIdleTTL)
 	case "oauth2_pass_through", "azure_entra_pass_thru":
 		pools = newDBPools(integrations.PassThroughToken, newTokenConnector, connectionSettings, tokenPoolIdleTTL)
 	default:
@@ -187,9 +188,10 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 
 	switch datasourceSettings.AuthenticationMethod {
 	case "dsn", "":
-		db, err := pools.get(ctx)
+		db, release, err := pools.get(ctx)
 		if err == nil {
 			err = db.PingContext(ctx)
+			release()
 			if err != nil {
 				log.DefaultLogger.Info("Ping Error (Could not ping Databricks)", "err", err)
 			}
@@ -199,22 +201,36 @@ func NewSampleDatasource(ctx context.Context, settings backend.DataSourceInstanc
 			return nil, err
 		}
 	case "m2m":
-		if _, err := pools.get(ctx); err != nil {
+		_, release, err := pools.get(ctx)
+		if err != nil {
 			datasource.Dispose()
 			return nil, err
 		}
+		release()
 	}
 
 	return datasource, nil
 }
 
-// tokenFromSource returns the current token of an OAuth token source.
-func tokenFromSource(source oauth2.TokenSource) tokenFunc {
+// tokenFromSource returns the current token of an OAuth token source. When the source issues a different token,
+// onRotate is called with the token it replaces.
+func tokenFromSource(source oauth2.TokenSource, onRotate func(previous string)) tokenFunc {
+	var mu sync.Mutex
+	var current string
 	return func(context.Context) (string, error) {
+		mu.Lock()
 		token, err := source.Token()
+		previous := current
+		if err == nil {
+			current = token.AccessToken
+		}
+		mu.Unlock()
 		if err != nil {
 			log.DefaultLogger.Error("token fetching failed", "err", err)
 			return "", err
+		}
+		if previous != "" && previous != token.AccessToken {
+			onRotate(previous)
 		}
 		return token.AccessToken, nil
 	}
@@ -276,34 +292,38 @@ func isInvalidSession(err error) bool {
 
 // ExecContext is a helper function to execute a query on the Databricks SQL DB without returning any rows and handling session expiration
 func (d *Datasource) ExecContext(ctx context.Context, queryString string) error {
-	db, err := d.pools.get(ctx)
+	db, release, err := d.pools.get(ctx)
 	if err != nil {
 		return err
 	}
 	_, err = db.ExecContext(ctx, queryString)
+	release()
 	if isInvalidSession(err) {
 		d.pools.invalidate(db)
-		if db, err = d.pools.get(ctx); err != nil {
+		if db, release, err = d.pools.get(ctx); err != nil {
 			return err
 		}
 		_, err = db.ExecContext(ctx, queryString)
+		release()
 	}
 	return err
 }
 
 // QueryContext is a helper function to query the Databricks SQL DB returning the rows and handling session expiration
 func (d *Datasource) QueryContext(ctx context.Context, queryString string) (*sql.Rows, error) {
-	db, err := d.pools.get(ctx)
+	db, release, err := d.pools.get(ctx)
 	if err != nil {
 		return nil, err
 	}
 	rows, err := db.QueryContext(ctx, queryString)
+	release()
 	if isInvalidSession(err) {
 		d.pools.invalidate(db)
-		if db, err = d.pools.get(ctx); err != nil {
+		if db, release, err = d.pools.get(ctx); err != nil {
 			return nil, err
 		}
-		return db.QueryContext(ctx, queryString)
+		rows, err = db.QueryContext(ctx, queryString)
+		release()
 	}
 	return rows, err
 }
