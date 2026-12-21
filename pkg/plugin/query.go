@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 func getIntervalString(duration time.Duration) string {
@@ -188,4 +190,20 @@ func endOfLiteralOrComment(query string, start int) int {
 		}
 	}
 	return len(query) - 1
+}
+
+// isBlankStatement reports whether a statement has no SQL in it, only whitespace and comments.
+func isBlankStatement(statement string) bool {
+	for i := 0; i < len(statement); {
+		if strings.HasPrefix(statement[i:], "--") || strings.HasPrefix(statement[i:], "/*") {
+			i = endOfLiteralOrComment(statement, i) + 1
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(statement[i:])
+		if !unicode.IsSpace(r) {
+			return false
+		}
+		i += size
+	}
+	return true
 }

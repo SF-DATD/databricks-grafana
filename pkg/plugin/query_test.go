@@ -126,6 +126,31 @@ func TestSplitSQLStatements(t *testing.T) {
 	}
 }
 
+func TestIsBlankStatement(t *testing.T) {
+	cases := []struct {
+		statement string
+		want      bool
+	}{
+		{"", true},
+		{" \n\t", true},
+		{"-- note", true},
+		{"/* note */ \n-- more", true},
+		{"/* unterminated", true},
+		{"SELECT 1", false},
+		{"/* note */ SELECT 1", false},
+		{"' '", false},
+		{"`x`", false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.statement, func(t *testing.T) {
+			if got := isBlankStatement(tc.statement); got != tc.want {
+				t.Fatalf("isBlankStatement(%q) = %v, want %v", tc.statement, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestQuerySendsSemicolonsInsideLiteralsUnchanged(t *testing.T) {
 	cases := []struct {
 		name, rawSQL string
@@ -160,6 +185,31 @@ func TestQuerySendsSemicolonsInsideLiteralsUnchanged(t *testing.T) {
 			name:   "literal followed by a real statement separator",
 			rawSQL: "SELECT 'a;b' AS v; SELECT 2 AS w",
 			want:   []string{"SELECT 'a;b' AS v", " SELECT 2 AS w"},
+		},
+		{
+			name:   "trailing comment after the last statement is not sent",
+			rawSQL: "SELECT 1; -- note",
+			want:   []string{"SELECT 1; -- note"},
+		},
+		{
+			name:   "trailing comment after a separator is not sent",
+			rawSQL: "SELECT 1; SELECT 2; -- done",
+			want:   []string{"SELECT 1", " SELECT 2"},
+		},
+		{
+			name:   "empty statement between separators is not sent",
+			rawSQL: "SELECT 1;; SELECT 2",
+			want:   []string{"SELECT 1", " SELECT 2"},
+		},
+		{
+			name:   "comment-only statement between separators is not sent",
+			rawSQL: "SELECT 1; /* note */ ; SELECT 2",
+			want:   []string{"SELECT 1", " SELECT 2"},
+		},
+		{
+			name:   "statement with only a string literal is kept",
+			rawSQL: "SELECT 1; ' '",
+			want:   []string{"SELECT 1", " ' '"},
 		},
 	}
 
