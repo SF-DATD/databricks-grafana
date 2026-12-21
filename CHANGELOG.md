@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
+- Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
+
 ## 1.3.8
 
 - Refactor: User context for oauth token pass-through
