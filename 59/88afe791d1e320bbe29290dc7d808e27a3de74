@@ -1,0 +1,23 @@
+README.md
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 74-85,130
+docs/README.md
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 72-83,128
+src/components/ConfigEditor/ConfigEditor.tsx
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 182-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5988afe791d1e320bbe29290dc7d808e27a3de74",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
