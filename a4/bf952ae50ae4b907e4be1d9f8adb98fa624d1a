@@ -1,0 +1,27 @@
+Magefile.go
+  s_4a57ef92f37397::t_5baea81efe5665 62
+  s_4a57ef92f37397::t_acf07a766d190c 83,88,91
+  s_4a57ef92f37397::t_960fb8274bb727 26
+  s_4a57ef92f37397::t_8f49569fc0c7cc 52-53
+README.md
+  s_4a57ef92f37397::t_e3e08d09824853 68
+  s_4a57ef92f37397::t_5f733a7bc5a051 266,272
+.github/workflows/release.yml
+  s_4a57ef92f37397::t_1fd8519080ecfb 10-11,18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a4bf952ae50ae4b907e4be1d9f8adb98fa624d1a",
+  "prompts": {},
+  "sessions": {
+    "s_4a57ef92f37397": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bdcc794ffe5H1hr34lW2w6w3",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
