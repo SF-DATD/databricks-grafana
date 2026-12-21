@@ -23,14 +23,11 @@ import (
 const kernelTags = "arrow_json_stdlib,databricks_kernel,osusergo,netgo"
 
 // Kernel builds the backend with the Databricks SQL kernel (CGO). Each target needs a C toolchain for its
-// platform; set KERNEL_CC to the C compiler when cross-compiling with a non-default toolchain.
+// platform.
 type Kernel mg.Namespace
 
 // Linux builds the kernel-enabled backend for Linux on AMD64.
 func (Kernel) Linux() error { return buildKernel("linux", "amd64") }
-
-// LinuxARM builds the kernel-enabled backend for Linux on ARM.
-func (Kernel) LinuxARM() error { return buildKernel("linux", "arm") }
 
 // LinuxARM64 builds the kernel-enabled backend for Linux on ARM64.
 func (Kernel) LinuxARM64() error { return buildKernel("linux", "arm64") }
@@ -52,8 +49,8 @@ func Hello() {
 	fmt.Println("hello plugin developer!")
 }
 
-// Default builds the kernel-enabled backend for the current platform.
-var Default = Kernel.Native
+// Default configures the default target.
+var Default = build.BuildAll
 
 func buildKernel(goos, goarch string) error {
 	exe, err := executableName(goos, goarch)
@@ -62,11 +59,7 @@ func buildKernel(goos, goarch string) error {
 	}
 
 	ldflags := []string{"-w", "-s"}
-	switch {
-	case goos == "darwin":
-	case goos == "linux" && goarch == "arm":
-		// Linked dynamically: a static glibc build with the kernel archive crashes on 32-bit ARM.
-	default:
+	if goos != "darwin" {
 		// Linux binaries must also run on musl based images (Alpine), Windows binaries without MinGW DLLs.
 		ldflags = append(ldflags, `-extldflags "-static"`)
 	}
@@ -87,29 +80,21 @@ func buildKernel(goos, goarch string) error {
 	if cc := crossCompiler(goos, goarch); cc != "" {
 		env["CC"] = cc
 	}
-	if err := sh.RunWithV(env, "go", "build",
+	return sh.RunWithV(env, "go", "build",
 		"-o", filepath.Join("dist", exe),
 		"-tags", kernelTags,
 		"-ldflags", strings.Join(ldflags, " "),
 		"./pkg",
-	); err != nil {
-		return err
-	}
-	return build.Build{}.GenerateManifestFile()
+	)
 }
 
-// crossCompiler returns the C compiler for the target. KERNEL_CC wins (CC itself would also be used by mage to
-// compile this file); otherwise cross builds from Linux use the Debian/Ubuntu cross compiler package names.
+// crossCompiler returns the Debian/Ubuntu cross compiler for the target when cross-compiling from Linux.
 func crossCompiler(goos, goarch string) string {
-	if cc := os.Getenv("KERNEL_CC"); cc != "" {
-		return cc
-	}
 	if runtime.GOOS != "linux" || (goos == runtime.GOOS && goarch == runtime.GOARCH) {
 		return ""
 	}
 	return map[string]string{
 		"linux/arm64":   "aarch64-linux-gnu-gcc",
-		"linux/arm":     "arm-linux-gnueabihf-gcc",
 		"windows/amd64": "x86_64-w64-mingw32-gcc", // needs mingw-w64 >= 14 (e.g. Fedora); Debian/Ubuntu's is too old
 	}[goos+"/"+goarch]
 }

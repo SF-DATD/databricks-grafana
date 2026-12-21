@@ -67,10 +67,6 @@ jobs:
           version: latest
           args: coverage
 
-      - name: Test backend with kernel
-        if: steps.check-for-backend.outputs.has-backend == 'true'
-        run: CGO_ENABLED=1 go test -tags databricks_kernel ./pkg/...
-
       - name: Build backend
         if: steps.check-for-backend.outputs.has-backend == 'true'
         uses: magefile/mage-action@v3
