@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refactor: OAuth pass-through and OAuth2 client credentials connections use one connection pool per access token, so each user gets their own Databricks session
+- Bugfix: OAuth2 client credentials tokens are renewed 5 minutes before they expire
 - Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
 - Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
 
