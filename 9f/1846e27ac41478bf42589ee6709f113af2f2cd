@@ -1,0 +1,23 @@
+pkg/plugin/pools.go
+  s_4a57ef92f37397::t_7c580a702817a7 1-139
+pkg/plugin/fakedriver_test.go
+  s_4a57ef92f37397::t_6daa3cab051d6e 1-81
+pkg/plugin/pools_test.go
+  s_4a57ef92f37397::t_0edd545893eecd 1-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9f1846e27ac41478bf42589ee6709f113af2f2cd",
+  "prompts": {},
+  "sessions": {
+    "s_4a57ef92f37397": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bdcc794ffe5H1hr34lW2w6w3",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
