@@ -1,0 +1,24 @@
+pkg/plugin/query_test.go
+  s_1a03dc6e1f7c91::t_666b297b611705 1-97,129-174
+  s_1a03dc6e1f7c91::t_e4020e8fa30d37 98-128
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_b01d7047210f2e 403
+pkg/plugin/query.go
+  s_1a03dc6e1f7c91::t_b4d7252f7c2f9e 147-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f74efa1549896f0bf7aaa32e78549709bbcec0fe",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
