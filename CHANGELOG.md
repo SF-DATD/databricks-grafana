@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Security: OAuth pass-through users get their own Databricks session, because each access token uses its own connection pool
+- Bugfix: OAuth2 client credentials tokens are renewed 5 minutes before they expire
 - Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
 - Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
 
