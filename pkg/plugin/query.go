@@ -144,3 +144,48 @@ func replaceMacros(sqlQuery string, query backend.DataQuery) string {
 
 	return queryString
 }
+
+// splitSQLStatements splits a query at the semicolons that end each statement.
+// Semicolons inside string literals, quoted identifiers and comments belong to the
+// statement they appear in, so they do not split it.
+func splitSQLStatements(query string) []string {
+	var statements []string
+	start := 0
+	for i := 0; i < len(query); i++ {
+		switch {
+		case query[i] == ';':
+			statements = append(statements, query[start:i])
+			start = i + 1
+		case query[i] == '\'' || query[i] == '"' || query[i] == '`' || strings.HasPrefix(query[i:], "--") || strings.HasPrefix(query[i:], "/*"):
+			i = endOfLiteralOrComment(query, i)
+		}
+	}
+	return append(statements, query[start:])
+}
+
+// endOfLiteralOrComment returns the index of the last character of the string literal,
+// quoted identifier or comment that starts at start.
+func endOfLiteralOrComment(query string, start int) int {
+	if strings.HasPrefix(query[start:], "--") {
+		if end := strings.IndexByte(query[start:], '\n'); end >= 0 {
+			return start + end
+		}
+		return len(query) - 1
+	}
+	if strings.HasPrefix(query[start:], "/*") {
+		if end := strings.Index(query[start+2:], "*/"); end >= 0 {
+			return start + 2 + end + 1
+		}
+		return len(query) - 1
+	}
+	quote := query[start]
+	for i := start + 1; i < len(query); i++ {
+		switch {
+		case query[i] == '\\' && quote != '`':
+			i++
+		case query[i] == quote:
+			return i
+		}
+	}
+	return len(query) - 1
+}

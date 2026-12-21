@@ -400,7 +400,7 @@ func (d *Datasource) query(ctx context.Context, pCtx backend.PluginContext, quer
 	// If so, split them and execute them individually
 	if strings.Contains(queryString, ";") {
 		// Split the query string into multiple statements
-		queries := strings.Split(queryString, ";")
+		queries := splitSQLStatements(queryString)
 		// Check if the last statement is empty or just whitespace and newlines
 		if strings.TrimSpace(queries[len(queries)-1]) == "" {
 			// Remove the last statement
