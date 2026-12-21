@@ -7,15 +7,15 @@ on:
 
 jobs:
   backend:
-    # The kernel backend needed for Lakehouse//RT requires CGO, so each platform builds with its own C toolchain.
+    # Kernel builds need CGO, so each platform builds with its own C toolchain. 32-bit ARM has no kernel build and
+    # uses the SDK's pure Go build, as it did before.
     strategy:
       matrix:
         include:
           - runner: ubuntu-latest
             targets: kernel:linux
           - runner: ubuntu-latest
-            targets: kernel:linuxARM
-            packages: g++-arm-linux-gnueabihf
+            targets: build:linuxARM
           - runner: ubuntu-24.04-arm
             targets: kernel:linuxARM64
           - runner: ubuntu-latest
@@ -35,10 +35,6 @@ jobs:
         run: dnf install -y git tar mingw64-gcc-c++ mingw64-winpthreads-static
 
       - uses: actions/checkout@v4
-
-      - name: Install cross compiler
-        if: matrix.packages
-        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
 
       - name: Setup Go environment
         uses: actions/setup-go@v5
