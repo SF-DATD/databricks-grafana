@@ -1,0 +1,23 @@
+pkg/plugin/connection_settings_test.go
+  s_1a03dc6e1f7c91::t_6596121af5afd7 1-68
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_8a4c9e5f6d01aa 15
+pkg/plugin/plugin.go
+  s_1a03dc6e1f7c91::t_d9c0ca83e33bf0 264-268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dca4619c3b6248a1e0e5916104124f773ac9ceae",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
