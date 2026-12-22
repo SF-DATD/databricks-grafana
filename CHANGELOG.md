@@ -1,19 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
-- Security: OAuth pass-through users get their own Databricks session, because each access token uses its own connection pool
-- Bugfix: OAuth2 client credentials tokens are renewed 5 minutes before they expire
-- Bugfix: Split queries only at semicolons that end a statement, so semicolons inside string literals, quoted identifiers and comments no longer break the SQL sent to Databricks
-- Bugfix: Leave out empty and comment-only statements when a query has several statements, such as a trailing comment after the last semicolon
-- Bugfix: Never close a per-token connection pool while a request is using it, and close pools that stay unused for 10 minutes or whose client credentials token has been renewed, so their Databricks sessions are released
-- Bugfix: Enable Grafana token forwarding for data sources saved with the legacy Azure Entra pass-through method
-- Security: Redact OAuth tokens, cookies and decrypted datasource secrets in request logs; only a short prefix is kept for debugging
+- Security: OAuth pass-through rejects requests without the signed-in user's token instead of reusing the last token seen, which could belong to another user. Public dashboards and alerts without a user token now fail. Provisioned data sources must set `oauthPassThru: true` (see the README)
+- Security: OAuth pass-through users each get their own Databricks session, using a connection pool per access token
+- Security: Redact OAuth tokens, cookies and decrypted datasource secrets from request logs, keeping a short prefix for debugging
 - Security: Quote catalog, schema and table names in autocompletion queries
+- Security: Update OpenTelemetry and golang.org/x/net to fix known vulnerabilities
 - Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
+- Bugfix: Apply the Retries, Retry Backoff, Max Retry Duration, Timeout and Max Rows connection settings, which were ignored and always used the defaults
+- Bugfix: Renew OAuth2 client credentials tokens 5 minutes before they expire
+- Bugfix: Split queries only at semicolons outside string literals, quoted identifiers and comments
+- Bugfix: Skip empty and comment-only statements when a query has several statements
+- Bugfix: Release idle per-token connection pools, after 10 minutes unused or when their client credentials token is renewed, so their Databricks sessions close. A pool in use is never closed
+- Bugfix: Enable token forwarding for data sources saved with the legacy Azure Entra pass-through method
 - Chore: Build with Go 1.26 and CGO on per-platform release runners
-- Bugfix: Apply the Retries, Retry Backoff, Max Retry Duration, Timeout and Max Rows connection settings, which were ignored and always used their defaults
-- Security: Update OpenTelemetry and golang.org/x/net to versions that fix known vulnerabilities the plugin reaches
 
 ## 1.3.8
 
