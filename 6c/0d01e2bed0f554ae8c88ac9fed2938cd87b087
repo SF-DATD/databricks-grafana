@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_ad1f0bd5d1d1af 3,5-7,9,11-16
+package.json
+  s_1a03dc6e1f7c91::t_0d664e159beaa3 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c0d01e2bed0f554ae8c88ac9fed2938cd87b087",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": null
+    }
+  }
+}
