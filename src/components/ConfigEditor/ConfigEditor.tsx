@@ -5,6 +5,7 @@ import {DatabricksDataSourceOptions, DatabricksSecureJsonData} from '../../types
 import {EditorMode} from "@grafana/experimental";
 import {QueryFormat} from "../grafana-sql/src";
 import {ConfigInputField, ConfigSelectField, ConfigSecretInputField} from "./ConfigFields";
+import {normalizeAuthOptions} from "./authOptions";
 
 interface Props extends DataSourcePluginOptionsEditorProps<DatabricksDataSourceOptions> {
 }
@@ -13,6 +14,15 @@ interface State {
 }
 
 export class ConfigEditor extends PureComponent<Props, State> {
+
+    componentDidMount() {
+        const {onOptionsChange, options} = this.props;
+        const jsonData = (options.jsonData || {}) as DatabricksDataSourceOptions;
+        const normalized = normalizeAuthOptions(jsonData);
+        if (normalized !== jsonData) {
+            onOptionsChange({...options, jsonData: normalized});
+        }
+    }
 
     onResetSecretField = (key: string) => {
         const {onOptionsChange, options} = this.props;
@@ -37,10 +47,7 @@ export class ConfigEditor extends PureComponent<Props, State> {
             [key]: value
         }
         if (key == 'authenticationMethod') {
-            jsonData = {
-                ...jsonData,
-                oauthPassThru: value === 'oauth2_pass_through',
-            }
+            jsonData = normalizeAuthOptions(jsonData);
         }
         onOptionsChange({
             ...options,
@@ -172,8 +179,8 @@ export class ConfigEditor extends PureComponent<Props, State> {
                         />
                     )}
                     {jsonData.authenticationMethod === 'oauth2_pass_through' && (
-                        <Alert title="OAuth2 pass-trough" severity="info">
-                            <p>OAuth2 pass-trough only works if SSO Auth (i.e. Azure AD/Entra) is setup in Grafana and the user is signed in via SSO. (i.e. Alerts and other backend tasks won't work)</p>
+                        <Alert title="OAuth2 pass-through" severity="info">
+                            <p>OAuth2 pass-through only works if SSO Auth (i.e. Azure AD/Entra) is setup in Grafana and the user is signed in via SSO. Requests without a user token (i.e. Alerts, public dashboards and other backend tasks) are rejected.</p>
                             <p>Make sure to set the correct permissions for the Databricks workspace and the SQL warehouse and add the correct scope in the Grafana Authentication Settings for you SSO Auth Provider.</p>
                             <p>i.E. for Azure AD/Entra SSO Auth the following scope has to be added: "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default" (AzureDatabricks/user_impersonation)</p>
                         </Alert>

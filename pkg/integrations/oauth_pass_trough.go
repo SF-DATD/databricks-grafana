@@ -1,60 +1,29 @@
 package integrations
 
 import (
-	"fmt"
-	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
-	"net/http"
-	"sync"
+	"context"
+	"errors"
+	"strings"
 )
 
-// TokenStorage is a thread-safe storage for the OAuth pass-through token. Token Storage is needed as retries may not have the token in the context.
-type TokenStorage struct {
-	mu    sync.RWMutex
-	token string
+type passThroughTokenKey struct{}
+
+// ContextWithPassThroughToken stores the signed-in user's OAuth identity header (as forwarded by Grafana) in the context.
+// Grafana forwards the header only when the data source has oauthPassThru set: https://grafana.com/developers/plugin-tools/how-to-guides/data-source-plugins/add-authentication-for-data-source-plugins#forward-oauth-identity-for-the-logged-in-user
+func ContextWithPassThroughToken(ctx context.Context, authorizationHeader string) context.Context {
+	return context.WithValue(ctx, passThroughTokenKey{}, authorizationHeader)
 }
 
-func (ts *TokenStorage) Get() string {
-	ts.mu.RLock()
-	defer ts.mu.RUnlock()
-	return ts.token
-}
-
-func (ts *TokenStorage) Update(newToken string) {
-	if newToken == "" {
-		return
+// PassThroughToken returns the signed-in user's OAuth access token without the "Bearer " prefix.
+func PassThroughToken(ctx context.Context) (string, error) {
+	header, _ := ctx.Value(passThroughTokenKey{}).(string)
+	token := strings.TrimSpace(header)
+	const scheme = "bearer"
+	if len(token) >= len(scheme) && strings.EqualFold(token[:len(scheme)], scheme) && (len(token) == len(scheme) || token[len(scheme)] == ' ') {
+		token = strings.TrimSpace(token[len(scheme):])
 	}
-	ts.mu.Lock()
-	defer ts.mu.Unlock()
-	ts.token = newToken
-}
-
-type OAuthPassThroughAuthenticator struct {
-	tokenStorage *TokenStorage
-}
-
-func NewOAuthPassThroughAuthenticator() *OAuthPassThroughAuthenticator {
-	return &OAuthPassThroughAuthenticator{
-		tokenStorage: &TokenStorage{},
+	if token == "" {
+		return "", errors.New("OAuth pass-through token is missing; the user must be signed in with OAuth")
 	}
-}
-
-func (a *OAuthPassThroughAuthenticator) Authenticate(r *http.Request) error {
-	tokenValue := r.Context().Value("pass_through_oauth_token")
-	token, ok := tokenValue.(string)
-	if !ok || token == "" {
-		// If the token is not in the context, check the token storage as a fallback
-		if a.tokenStorage.Get() != "" {
-			token = a.tokenStorage.Get()
-		} else {
-			return fmt.Errorf("OAuth pass-through token is missing or not a string")
-		}
-	}
-
-	if token != a.tokenStorage.Get() {
-		a.tokenStorage.Update(token)
-		log.DefaultLogger.Debug("Updating OAuth pass-through token")
-	}
-
-	r.Header.Set("Authorization", token)
-	return nil
+	return token, nil
 }

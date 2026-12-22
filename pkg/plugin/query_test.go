@@ -2,7 +2,6 @@ package plugin
 
 import (
 	"context"
-	"database/sql"
 	"database/sql/driver"
 	"encoding/json"
 	"errors"
@@ -77,14 +76,14 @@ func (emptyRows) Next([]driver.Value) error {
 func runQuery(t *testing.T, rawSQL string) []string {
 	t.Helper()
 	recorder := &statementRecorder{}
-	db := sql.OpenDB(recorder)
-	defer db.Close()
+	pools := newDBPools(noToken, func(string) (driver.Connector, error) { return recorder, nil }, ConnectionSettings{}, 0)
+	defer pools.Close()
 
 	rawJSON, err := json.Marshal(map[string]string{"rawSql": rawSQL})
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := &Datasource{databricksDB: db}
+	d := &Datasource{pools: pools}
 	response := d.query(context.Background(), backend.PluginContext{}, backend.DataQuery{JSON: rawJSON})
 	if response.Error != nil {
 		t.Fatalf("query failed: %v", response.Error)
