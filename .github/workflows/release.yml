@@ -46,6 +46,7 @@ jobs:
         with:
           version: latest
           args: ${{ matrix.targets }}
+          cache-binary: false
 
       - name: Upload backend
         uses: actions/upload-artifact@v4
@@ -115,6 +116,7 @@ jobs:
         with:
           version: latest
           args: coverage
+          cache-binary: false
 
       - name: Download backend
         if: steps.check-for-backend.outputs.has-backend == 'true'
@@ -134,6 +136,7 @@ jobs:
         with:
           version: latest
           args: build:generateManifestFile
+          cache-binary: false
 
 #      - name: Sign plugin
 #        run: yarn sign
