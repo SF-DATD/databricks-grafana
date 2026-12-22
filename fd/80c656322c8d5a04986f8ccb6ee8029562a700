@@ -1,0 +1,25 @@
+.github/workflows/release.yml
+  s_1a03dc6e1f7c91::t_88d6501beb2c3e 37,62
+  s_1a03dc6e1f7c91::t_55e14f6f9927d1 52
+  s_1a03dc6e1f7c91::t_cae8b3f1f14928 45,115,134
+  s_1a03dc6e1f7c91::t_d2f986f70590bf 79,89
+  s_1a03dc6e1f7c91::t_00f22a528def9f 123
+  s_1a03dc6e1f7c91::t_2a1b1e86ab20e0 65
+  s_1a03dc6e1f7c91::t_aa06ad7b404f6e 40,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fd80c656322c8d5a04986f8ccb6ee8029562a700",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
