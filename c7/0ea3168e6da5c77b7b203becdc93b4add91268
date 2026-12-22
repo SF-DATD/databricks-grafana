@@ -1,0 +1,23 @@
+src/components/ConfigEditor/authOptions.ts
+  s_1a03dc6e1f7c91::t_3f3681a28dd8b3 1-21
+src/components/ConfigEditor/authOptions.test.ts
+  s_1a03dc6e1f7c91::t_3f3681a28dd8b3 1-29
+src/components/ConfigEditor/ConfigEditor.tsx
+  s_1a03dc6e1f7c91::t_3f3681a28dd8b3 8,18-26,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c70ea3168e6da5c77b7b203becdc93b4add91268",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
