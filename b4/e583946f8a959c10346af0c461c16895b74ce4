@@ -11,6 +11,14 @@ pkg/plugin/fakedriver_test.go
   "base_commit_sha": "b4e583946f8a959c10346af0c461c16895b74ce4",
   "prompts": {},
   "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    },
     "s_4a57ef92f37397": {
       "agent_id": {
         "tool": "opencode",
