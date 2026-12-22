@@ -1,0 +1,48 @@
+pkg/integrations/oauth_pass_trough_test.go
+  s_4a57ef92f37397::t_43c33b37d4a8aa 1-45
+pkg/integrations/oauth2_client_credentials.go
+  s_4a57ef92f37397::t_8676fc45b739dc 5-6,11-12,14-16,18-19,22-30
+pkg/integrations/oauth_pass_trough.go
+  s_4a57ef92f37397::t_f48ae23e355476 20-22
+  s_4a57ef92f37397::t_859e1533b0b97c 4-6,9,11-13,16-19,24-25,27
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_c7731af828c11e 5-6
+pkg/integrations/oauth2_client_credentials_test.go
+  s_4a57ef92f37397::t_3afb902a635e1e 1-42
+pkg/plugin/plugin_test.go
+  s_1a03dc6e1f7c91::t_07a79e85e3b921 33-44,52
+  s_4a57ef92f37397::t_e661aa17f13e72 1-32,45-51,53-158
+pkg/plugin/plugin.go
+  s_4a57ef92f37397::t_0399adf190655f 17-18,24-26,162-163,210,307
+  s_4a57ef92f37397::t_57cb7fa6cbd152 114-125,127-132,134-152,154-158,161,164-179,181-186,188,191-196,198,201,203,208-209,211-220
+  s_4a57ef92f37397::t_b0eaf5dfcec11c 330-331
+  s_4a57ef92f37397::t_a818c91511b8a5 457
+  s_1a03dc6e1f7c91::t_07a79e85e3b921 190,202,279,286,296,303,306
+  s_4a57ef92f37397::t_7afa1abb517c05 273-274,283-285,287-291,300-302,304-305,308,314
+pkg/plugin/query_test.go
+  s_1a03dc6e1f7c91::t_9761249adbf9ea 79-80,86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0f242a7d84a9c4c19284c8b4546d6f4491f57c36",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": null
+    },
+    "s_4a57ef92f37397": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bdcc794ffe5H1hr34lW2w6w3",
+        "model": "claude-opus-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
