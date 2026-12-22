@@ -274,6 +274,11 @@ func parseConnectionSettings(settingsRawJson json.RawMessage) ConnectionSettings
 	connectionSettings.MaxIdleConns = parseInt(connectionSettingsJson.MaxIdleConns, 2)
 	connectionSettings.ConnMaxLifetime = time.Duration(parseInt(connectionSettingsJson.ConnMaxLifetime, 6*3600)) * time.Second
 	connectionSettings.ConnMaxIdleTime = time.Duration(parseInt(connectionSettingsJson.ConnMaxIdleTime, 6*3600)) * time.Second
+	connectionSettings.Retries = parseInt(connectionSettingsJson.Retries, 4)
+	connectionSettings.RetryBackoff = time.Duration(parseInt(connectionSettingsJson.RetryBackoff, 1)) * time.Second
+	connectionSettings.MaxRetryDuration = time.Duration(parseInt(connectionSettingsJson.MaxRetryDuration, 30)) * time.Second
+	connectionSettings.Timeout = time.Duration(parseInt(connectionSettingsJson.Timeout, 0)) * time.Second
+	connectionSettings.MaxRows = parseInt(connectionSettingsJson.MaxRows, 10000)
 
 	return connectionSettings
 }
