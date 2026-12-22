@@ -1,0 +1,23 @@
+README.md
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 72,117
+src/components/ConfigEditor/ConfigEditor.tsx
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 182-183
+docs/README.md
+  s_1a03dc6e1f7c91::t_b489a4e3341f73 72,117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e59838f3e81897c421e295fe3403db29a6d4b764",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": null
+    }
+  }
+}
