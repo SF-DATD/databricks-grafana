@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_15c0d36ed3e5a2 14-15
+README.md
+  s_1a03dc6e1f7c91::t_15c0d36ed3e5a2 68-69,278,284-285
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "282add9b2a4c3062d9df34bfd89040c14d5cf520",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
