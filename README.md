@@ -71,6 +71,14 @@ To configure the plugin use the values provided under JDBC/ODBC in the advanced 
 - External OAuth Client Credential Endpoint which returns a Databricks token (the OAuth endpoint should implement the default [OAuth Client Credential Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-4.4)) i.e. Azure Entra (OAuth2 Endpoint `https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token` & Scope `2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default`)
 - OAuth2 pass-through, which forwards the Grafana SSO OAuth (i.e. Azure AD/Entra) token from the signed-in user to the plugin. Make sure to set the correct scope in the SSO OAuth configuration of Grafana for your Auth provider. i.E. for Azure AD/Entra SSO Auth the scope `2ff814a6-3304-4ab8-85cb-cd0e6f879c1d/.default` (AzureDatabricks/user_impersonation) has to be added to the scopes of the Auth configuration in Grafana! Requests without a user token are rejected, so this option does not work for users who are not signed in via SSO, public dashboards or backend Grafana tasks (e.g. Alerting). Each user's queries run in their own Databricks sessions. Datasource creators must be trusted: the Server Hostname receives every signed-in user's token and is not checked, so only let people you trust create or edit pass-through datasources.
 
+To set up OAuth2 pass-through:
+
+1. In Grafana, configure SSO with the same OAuth provider that Databricks uses, for example generic OAuth or Azure AD/Entra.
+2. Select the OAuth2 pass-through authentication method in this data source. The config editor sets `oauthPassThru` for you. Provisioned data sources must set `oauthPassThru: true` (see the YAML example below).
+3. Grafana then forwards the signed-in user's access token, as the `Authorization` header, to the plugin for queries, resource calls and health checks. A request without a forwarded token fails with "OAuth pass-through token is missing".
+
+See Grafana's [Forward OAuth identity for the logged-in user](https://grafana.com/developers/plugin-tools/how-to-guides/data-source-plugins/add-authentication-for-data-source-plugins#forward-oauth-identity-for-the-logged-in-user) guide.
+
 ![img_1.png](img/config_editor.png)
 
 Available configuration fields are as follows:

@@ -9,6 +9,7 @@ import (
 type passThroughTokenKey struct{}
 
 // ContextWithPassThroughToken stores the signed-in user's OAuth identity header (as forwarded by Grafana) in the context.
+// Grafana forwards the header only when the data source has oauthPassThru set: https://grafana.com/developers/plugin-tools/how-to-guides/data-source-plugins/add-authentication-for-data-source-plugins#forward-oauth-identity-for-the-logged-in-user
 func ContextWithPassThroughToken(ctx context.Context, authorizationHeader string) context.Context {
 	return context.WithValue(ctx, passThroughTokenKey{}, authorizationHeader)
 }
