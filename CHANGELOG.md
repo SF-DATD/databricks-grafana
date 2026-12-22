@@ -12,6 +12,7 @@
 - Security: Quote catalog, schema and table names in autocompletion queries
 - Feature: Support Lakehouse//RT SQL warehouses (databricks-sql-go v2.1.0 with the Databricks SQL kernel)
 - Chore: Build with Go 1.26 and CGO on per-platform release runners
+- Bugfix: Apply the Retries, Retry Backoff, Max Retry Duration, Timeout and Max Rows connection settings, which were ignored and always used their defaults
 
 ## 1.3.8
 
