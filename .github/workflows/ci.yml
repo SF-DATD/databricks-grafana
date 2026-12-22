@@ -56,9 +56,9 @@ jobs:
 
       - name: Setup Go environment
         if: steps.check-for-backend.outputs.has-backend == 'true'
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v5
         with:
-          go-version: "1.24.x"
+          go-version: "1.26.x"
 
       - name: Test backend
         if: steps.check-for-backend.outputs.has-backend == 'true'
@@ -72,4 +72,11 @@ jobs:
         uses: magefile/mage-action@v3
         with:
           version: latest
-          args: buildAll
+          args: kernel:linux
+
+      - name: Smoke test backend on Alpine
+        if: steps.check-for-backend.outputs.has-backend == 'true'
+        run: |
+          out=$(docker run --rm -v "$PWD/dist:/dist:ro" alpine:3 /dist/gpx_databricks_linux_amd64 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q "This binary is a plugin"
