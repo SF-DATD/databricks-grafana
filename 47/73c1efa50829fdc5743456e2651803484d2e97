@@ -1,0 +1,21 @@
+package.json
+  s_1a03dc6e1f7c91::t_045ed081c79ca7 4
+CHANGELOG.md
+  s_1a03dc6e1f7c91::t_59c0f2b8395ea7 3,5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4773c1efa50829fdc5743456e2651803484d2e97",
+  "prompts": {},
+  "sessions": {
+    "s_1a03dc6e1f7c91": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7bec65c0ffeVSCF7yV25e5qpb",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Norman Philipps <norman.philipps@sunfire.de>"
+    }
+  }
+}
