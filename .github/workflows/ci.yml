@@ -80,3 +80,12 @@ jobs:
           out=$(docker run --rm -v "$PWD/dist:/dist:ro" alpine:3 /dist/gpx_databricks_linux_amd64 2>&1 || true)
           echo "$out"
           echo "$out" | grep -q "This binary is a plugin"
+
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Go module for known vulnerabilities
+        uses: golang/govulncheck-action@v1
+        with:
+          go-version-file: go.mod
+          go-package: ./...
